@@ -5,8 +5,9 @@
 #include "oled.h"
 #include "parking_ui.h"
 #include "ultrasonic.h"
-#include "servo.h"
 #include "bluetooth.h"
+#include "parking_manager.h"
+#include "cmd_dispatcher.h"
 
 // ---- 全局外设句柄定义 ----
 TIM_HandleTypeDef htim2;   // 超声波输入捕获
@@ -51,36 +52,63 @@ int main(void) {
     }
     ParkingUI_Refresh();
 
-    // 6. 初始化超声波
-    Ultrasonic_Init();
+    // 8. 初始化停车场管理 (包含命令注册)
+    ParkingMgr_Init();
 
-    // 7. 初始化舵机
-    Servo_Init();
-    Servo_SetAngle(0);
+    // 9. 配置复位按键 (PB0 -> EXTI0)
+    GPIO_InitTypeDef GPIO_InitStruct = {0};
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    GPIO_InitStruct.Pin = RESET_BTN_PIN;
+    GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    HAL_GPIO_Init(RESET_BTN_PORT, &GPIO_InitStruct);
+    
+    HAL_NVIC_SetPriority(EXTI0_IRQn, 2, 0);
+    HAL_NVIC_EnableIRQ(EXTI0_IRQn);
 
-    // 8. 初始化蓝牙
-    Bluetooth_Init();
-
-    // 9. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
+    // 10. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
     for (int i = 0; i < 3; i++) {
         LED1_On();  HAL_Delay(500);
         LED1_Off(); HAL_Delay(500);
     }
 
-    // 8. 主循环
+    // 10. 主循环 (非阻塞设计)
     while (1) {
-        // 待机模式：每 5 秒闪一次 (0.5s 亮)
-        // 注意：此处为同步延时，后续 Part 会改为非阻塞
-        LED1_On();  HAL_Delay(500);
-        LED1_Off(); 
+        uint32_t now = HAL_GetTick();
 
-        // 基础检测：超声波检测车辆 -> LED2 亮起
-        if (Ultrasonic_IsCarDetected()) {
-            LED2_On();
-        } else {
-            LED2_Off();
+        // 1. LED1 待机脉冲 (每 5 秒闪烁 0.5s)
+        static uint32_t led_tick = 0;
+        static uint8_t led_state = 0;
+        if (led_state == 0 && (now - led_tick >= 4500)) {
+            LED1_On();
+            led_state = 1;
+            led_tick = now;
+        } else if (led_state == 1 && (now - led_tick >= 500)) {
+            LED1_Off();
+            led_state = 0;
+            led_tick = now;
         }
 
-        HAL_Delay(4500); 
+        // 2. 超声波检测车辆 -> 控制 LED2
+        // 每 200ms 检测一次即可，避免过于频繁
+        static uint32_t sensor_tick = 0;
+        if (now - sensor_tick >= 200) {
+            sensor_tick = now;
+            if (Ultrasonic_IsCarDetected()) {
+                LED2_On();
+            } else {
+                LED2_Off();
+            }
+        }
+
+        // 3. 处理蓝牙指令
+        if (Bluetooth_HasData()) {
+            char *line = Bluetooth_GetLine();
+            CmdDispatcher_Dispatch(line);
+            Bluetooth_ClearBuffer();
+        }
+
+        // 4. 更新停车场计时器与 UI (每秒)
+        ParkingMgr_UpdateTimers();
     }
 }

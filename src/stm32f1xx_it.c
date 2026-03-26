@@ -77,3 +77,10 @@ void TIM2_IRQHandler(void) {
 void USART1_IRQHandler(void) {
     HAL_UART_IRQHandler(&huart1);
 }
+
+/**
+  * @brief This function handles EXTI line0 interrupt.
+  */
+void EXTI0_IRQHandler(void) {
+    HAL_GPIO_EXTI_IRQHandler(RESET_BTN_PIN);
+}
