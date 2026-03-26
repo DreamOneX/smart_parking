@@ -35,7 +35,7 @@ void ParkingMgr_Init(void) {
     CmdDispatcher_Register("Set parking unit price:",  0, Handle_SetPrice);
     CmdDispatcher_Register("Help",                     1, Handle_Help);
     CmdDispatcher_Register("Status",                   1, Handle_Status);
-    CmdDispatcher_Register("Query: All",               1, Handle_QueryAll);
+    CmdDispatcher_Register("Query All",               1, Handle_QueryAll);
 }
 
 void ParkingMgr_Reset(void) {

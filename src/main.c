@@ -55,6 +55,14 @@ int main(void) {
     // 8. 初始化停车场管理 (包含命令注册)
     ParkingMgr_Init();
 
+    Bluetooth_Init();
+
+    Bluetooth_SendString("Online\r\n");
+
+    Ultrasonic_Init();
+
+    Servo_Init();
+
     // 9. 配置复位按键 (PB0 -> EXTI0)
     GPIO_InitTypeDef GPIO_InitStruct = {0};
     __HAL_RCC_GPIOB_CLK_ENABLE();

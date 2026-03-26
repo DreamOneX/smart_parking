@@ -27,11 +27,11 @@ void LED_Init(void) {
 }
 
 void LED1_On(void) {
-    HAL_GPIO_WritePin(LED1_PORT, LED1_PIN, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(LED1_PORT, LED1_PIN, GPIO_PIN_RESET);
 }
 
 void LED1_Off(void) {
-    HAL_GPIO_WritePin(LED1_PORT, LED1_PIN, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(LED1_PORT, LED1_PIN, GPIO_PIN_SET);
 }
 
 void LED1_Toggle(void) {
@@ -39,9 +39,9 @@ void LED1_Toggle(void) {
 }
 
 void LED2_On(void) {
-    HAL_GPIO_WritePin(LED2_PORT, LED2_PIN, GPIO_PIN_SET);
+    HAL_GPIO_WritePin(LED2_PORT, LED2_PIN, GPIO_PIN_RESET);
 }
 
 void LED2_Off(void) {
-    HAL_GPIO_WritePin(LED2_PORT, LED2_PIN, GPIO_PIN_RESET);
+    HAL_GPIO_WritePin(LED2_PORT, LED2_PIN, GPIO_PIN_SET);
 }
