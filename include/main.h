@@ -5,11 +5,11 @@
 
 // ---- 引脚定义 ----
 #define LED1_PIN        GPIO_PIN_1
-#define LED1_PORT       GPIOB
-#define LED2_PIN        GPIO_PIN_4
+#define LED1_PORT       GPIOA
+#define LED2_PIN        GPIO_PIN_2
 #define LED2_PORT       GPIOA
 
-#define TRIG_PIN        GPIO_PIN_1
+#define TRIG_PIN        GPIO_PIN_4
 #define TRIG_PORT       GPIOA
 #define ECHO_PIN        GPIO_PIN_0
 #define ECHO_PORT       GPIOA
