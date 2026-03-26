@@ -63,3 +63,10 @@ void DebugMon_Handler(void) {
   */
 void PendSV_Handler(void) {
 }
+
+/**
+  * @brief This function handles TIM2 global interrupt.
+  */
+void TIM2_IRQHandler(void) {
+    HAL_TIM_IRQHandler(&htim2);
+}

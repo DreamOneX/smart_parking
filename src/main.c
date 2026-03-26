@@ -4,6 +4,7 @@
 #include "led.h"
 #include "oled.h"
 #include "parking_ui.h"
+#include "ultrasonic.h"
 
 // ---- 全局外设句柄定义 ----
 TIM_HandleTypeDef htim2;   // 超声波输入捕获
@@ -48,17 +49,29 @@ int main(void) {
     }
     ParkingUI_Refresh();
 
-    // 6. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
+    // 6. 初始化超声波
+    Ultrasonic_Init();
+
+    // 7. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
     for (int i = 0; i < 3; i++) {
         LED1_On();  HAL_Delay(500);
         LED1_Off(); HAL_Delay(500);
     }
 
-    // 6. 待机模式：每 5 秒闪一次 (0.5s 亮)
+    // 8. 主循环
     while (1) {
-        LED1_On();  
-        HAL_Delay(500);
+        // 待机模式：每 5 秒闪一次 (0.5s 亮)
+        // 注意：此处为同步延时，后续 Part 会改为非阻塞
+        LED1_On();  HAL_Delay(500);
         LED1_Off(); 
-        HAL_Delay(4500);
+
+        // 基础检测：超声波检测车辆 -> LED2 亮起
+        if (Ultrasonic_IsCarDetected()) {
+            LED2_On();
+        } else {
+            LED2_Off();
+        }
+
+        HAL_Delay(4500); 
     }
 }
