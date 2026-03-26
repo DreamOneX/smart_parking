@@ -5,6 +5,7 @@
 #include "oled.h"
 #include "parking_ui.h"
 #include "ultrasonic.h"
+#include "servo.h"
 
 // ---- 全局外设句柄定义 ----
 TIM_HandleTypeDef htim2;   // 超声波输入捕获
@@ -52,7 +53,11 @@ int main(void) {
     // 6. 初始化超声波
     Ultrasonic_Init();
 
-    // 7. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
+    // 7. 初始化舵机
+    Servo_Init();
+    Servo_SetAngle(0);
+
+    // 8. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
     for (int i = 0; i < 3; i++) {
         LED1_On();  HAL_Delay(500);
         LED1_Off(); HAL_Delay(500);
