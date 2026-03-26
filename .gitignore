@@ -1,0 +1,8 @@
+.pio
+.vscode/
+.clangd
+
+*.md
+*.json
+*.py
+*.ini
