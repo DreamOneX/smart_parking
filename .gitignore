@@ -6,3 +6,5 @@
 *.json
 *.py
 *.ini
+
+.cache/
