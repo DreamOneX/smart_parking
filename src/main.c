@@ -6,6 +6,7 @@
 #include "parking_ui.h"
 #include "ultrasonic.h"
 #include "servo.h"
+#include "bluetooth.h"
 
 // ---- 全局外设句柄定义 ----
 TIM_HandleTypeDef htim2;   // 超声波输入捕获
@@ -57,7 +58,10 @@ int main(void) {
     Servo_Init();
     Servo_SetAngle(0);
 
-    // 8. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
+    // 8. 初始化蓝牙
+    Bluetooth_Init();
+
+    // 9. 上电闪烁 3 次 (0.5s亮 / 0.5s灭)
     for (int i = 0; i < 3; i++) {
         LED1_On();  HAL_Delay(500);
         LED1_Off(); HAL_Delay(500);

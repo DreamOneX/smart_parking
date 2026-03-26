@@ -70,3 +70,10 @@ void PendSV_Handler(void) {
 void TIM2_IRQHandler(void) {
     HAL_TIM_IRQHandler(&htim2);
 }
+
+/**
+  * @brief This function handles USART1 global interrupt.
+  */
+void USART1_IRQHandler(void) {
+    HAL_UART_IRQHandler(&huart1);
+}
